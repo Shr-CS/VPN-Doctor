@@ -77,12 +77,14 @@ namespace OpenVPNDoctor
             using (var locked = new FileStream(older, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete))
                 Assert(LogFiles.ReadShared(older) == "first\r\nsecond\n第三行", "共享读取保留换行与 UTF-8 中文");
 
-            string exact = Path.Combine(root, "office.ovpn"), recent = Path.Combine(root, "recent.ovpn"), found;
+            string configDir = Path.Combine(root, "configs");
+            Directory.CreateDirectory(configDir);
+            string exact = Path.Combine(configDir, "office.ovpn"), recent = Path.Combine(configDir, "recent.ovpn"), found;
             File.WriteAllText(exact, "exact"); File.WriteAllText(recent, "fallback");
             File.SetLastWriteTime(exact, new DateTime(2026, 1, 1));
             File.SetLastWriteTime(recent, new DateTime(2026, 1, 2));
-            Assert(LogFiles.FindConfig("office", new[] { root }, out found) == "exact" && found == exact, "同名配置优先于更新的配置");
-            Assert(LogFiles.FindConfig("unknown", new[] { root }, out found) == "fallback" && found == recent, "没有同名配置时回退到最新配置");
+            Assert(LogFiles.FindConfig("office", new[] { configDir }, out found) == "exact" && found == exact, "同名配置优先于更新的配置");
+            Assert(LogFiles.FindConfig("unknown", new[] { configDir }, out found) == "fallback" && found == recent, "没有同名配置时回退到最新配置");
             Assert(LogFiles.FindConfig("missing", new[] { Path.Combine(root, "missing") }, out found) == null && found == null, "缺失配置目录正常返回空结果");
         }
     }
