@@ -66,8 +66,7 @@ namespace OpenVPNDoctor
                 {
                     try
                     {
-                        using (var sr = new StreamReader(dlg.FileName, Encoding.UTF8, true))
-                            SetLogText(sr.ReadToEnd());
+                        SetLogText(LogFiles.ReadShared(dlg.FileName));
                         statusLabel.Text = "已导入 " + dlg.FileName;
                         DoAnalyze();
                     }

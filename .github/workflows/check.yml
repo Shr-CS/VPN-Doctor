@@ -21,4 +21,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: VPN-Doctor-windows
-          path: build/
+          path: |
+            build/VPNDoctor.exe
+            build/selftest_result.txt
